@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SR BIOTEK · AX 전사 프로세스 도식화 설계</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --ink:    #18181b;
+  --ink2:   #52525b;
+  --ink3:   #a1a1aa;
+  --line:   #e4e4e7;
+  --bg:     #f5f5f7;
+  --white:  #ffffff;
+  --teal:   #0d9488;
+  --purple: #7c3aed;
+  --amber:  #b45309;
+  --coral:  #e04b2f;
+  --blue:   #0284c7;
+  --gray:   #71717a;
+
+  --teal-lt:   #f0fdfa;
+  --purple-lt: #f5f3ff;
+  --amber-lt:  #fffbeb;
+  --coral-lt:  #fff5f0;
+  --blue-lt:   #f0f9ff;
+  --gray-lt:   #fafafa;
+}
+
+body{
+  font-family:'Noto Sans KR',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.6;
+  min-height:100vh;
+  padding:48px 40px 80px;
+}
+
+/* ── HEADER ── */
+.page-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:48px;padding-bottom:24px;border-bottom:2px solid var(--ink);
+}
+.header-left .eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px;
+}
+.header-left .title{
+  font-family:'Bebas Neue',sans-serif;font-size:46px;
+  letter-spacing:.04em;line-height:.92;color:var(--ink);
+}
+.header-left .title span{color:var(--teal);}
+.header-right{text-align:right;}
+.header-right .badge{
+  font-family:'Bebas Neue',sans-serif;font-size:64px;
+  line-height:1;color:var(--line);letter-spacing:.02em;
+}
+.header-right .sub{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--ink3);letter-spacing:.1em;margin-top:2px;
+}
+
+/* ── PHASE SECTION ── */
+.phase{
+  border:1px dashed var(--line);border-radius:14px;
+  padding:28px 28px 24px;margin-bottom:20px;
+  position:relative;background:var(--white);
+}
+.phase-label{
+  position:absolute;top:-11px;left:20px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.16em;text-transform:uppercase;
+  background:var(--white);padding:0 10px;color:var(--ink3);
+}
+.phase-title{
+  font-family:'Bebas Neue',sans-serif;font-size:20px;
+  letter-spacing:.08em;color:var(--ink2);margin-bottom:20px;
+}
+
+/* ── NODE GRID ── */
+.node-row{
+  display:grid;gap:16px;
+}
+.node-row.cols-3{grid-template-columns:repeat(3,1fr);}
+.node-row.cols-2{grid-template-columns:repeat(2,1fr);}
+.node-row.cols-1{grid-template-columns:1fr;}
+
+/* ── NODE CARD ── */
+.node{
+  border-radius:10px;padding:18px 20px;
+  border:1px solid transparent;
+  transition:transform .15s,box-shadow .15s;
+  cursor:default;
+}
+.node:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.08);}
+
+.node .node-label{
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:.18em;text-transform:uppercase;
+  margin-bottom:6px;opacity:.65;
+}
+.node .node-title{
+  font-size:13px;font-weight:500;line-height:1.4;margin-bottom:4px;
+}
+.node .node-desc{
+  font-size:11.5px;line-height:1.5;opacity:.7;
+}
+
+/* 컬러 테마 */
+.node.teal  {background:var(--teal-lt);  border-color:rgba(13,148,136,.2);}
+.node.teal  .node-label{color:var(--teal);}
+.node.purple{background:var(--purple-lt);border-color:rgba(124,58,237,.2);}
+.node.purple .node-label{color:var(--purple);}
+.node.amber {background:var(--amber-lt); border-color:rgba(180,83,9,.2);}
+.node.amber  .node-label{color:var(--amber);}
+.node.coral {background:var(--coral-lt); border-color:rgba(224,75,47,.2);}
+.node.coral  .node-label{color:var(--coral);}
+.node.blue  {background:var(--blue-lt);  border-color:rgba(2,132,199,.2);}
+.node.blue   .node-label{color:var(--blue);}
+.node.gray  {background:var(--gray-lt);  border-color:var(--line);}
+.node.gray   .node-label{color:var(--gray);}
+
+/* ── CONNECTOR ── */
+.connector{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;margin:12px 0;
+}
+.connector-line{
+  flex:1;height:1px;background:var(--line);
+  max-width:200px;
+}
+.connector-label{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.1em;color:var(--ink3);white-space:nowrap;
+}
+.connector-arrow{
+  font-size:18px;color:var(--ink3);line-height:1;
+}
+
+/* ── MERGE CONNECTOR (2→1) ── */
+.merge{
+  display:flex;flex-direction:column;align-items:center;
+  margin:12px 0;gap:4px;
+}
+.merge-lines{
+  display:flex;width:60%;justify-content:space-between;
+}
+.merge-lines span{
+  width:1px;height:32px;background:var(--line);display:block;
+}
+.merge-point{
+  font-size:18px;color:var(--ink3);
+}
+
+/* ── SPLIT CONNECTOR (1→3) ── */
+.split-wrap{
+  margin:12px 0;
+}
+.split-top{
+  display:flex;justify-content:center;margin-bottom:0;
+}
+.split-top span{width:1px;height:20px;background:var(--line);display:block;}
+.split-bar{height:1px;background:var(--line);margin:0 80px;}
+.split-bottom{
+  display:flex;justify-content:space-between;padding:0 80px;
+}
+.split-bottom span{width:1px;height:20px;background:var(--line);display:block;}
+
+/* ── HIGHLIGHT NODE (Claude 분석 등) ── */
+.node.featured{
+  border-width:1.5px;
+}
+.node.featured .node-title{font-size:14px;}
+
+/* ── LOOP BADGE ── */
+.loop-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--ink);color:var(--white);
+  border-radius:20px;padding:5px 14px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.1em;margin-top:20px;
+}
+
+/* ── FOOTER ── */
+.footer{
+  margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px;
+}
+.footer-note{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--ink3);letter-spacing:.07em;
+}
+.legend{display:flex;flex-wrap:wrap;gap:12px;}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2);}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="page-header">
+  <div class="header-left">
+    <div class="eyebrow">SR BIOTEK · AX PROJECT · 재무팀 제안</div>
+    <div class="title">전사 업무<br><span>프로세스 도식화</span></div>
+  </div>
+  <div class="header-right">
+    <div class="badge">AX</div>
+    <div class="sub">System Architecture · 2026</div>
+  </div>
+</div>
+
+<!-- ── PHASE 1 ── -->
+<div class="phase">
+  <div class="phase-label">Phase 1 · 선행 작업 — 양식 정착</div>
+  <div class="phase-title">데이터 품질 확보</div>
+  <div class="node-row cols-3">
+    <div class="node teal">
+      <div class="node-label">노션</div>
+      <div class="node-title">업무 양식 표준화</div>
+      <div class="node-desc">팀별 동일한 포맷으로 업무 기록. 담당자·기한·상태 필드 필수 포함</div>
+    </div>
+    <div class="node teal">
+      <div class="node-label">슬랙</div>
+      <div class="node-title">채널 구조 정리</div>
+      <div class="node-desc">팀·프로젝트별 채널 구조화. 업무 요청과 일반 대화 분리</div>
+    </div>
+    <div class="node teal">
+      <div class="node-label">공통 규칙</div>
+      <div class="node-title">태깅 규칙 정립</div>
+      <div class="node-desc">담당자·상태·팀 태그 통일. AI가 읽을 수 있는 구조로 입력</div>
+    </div>
+  </div>
+  <div style="margin-top:14px;padding:12px 16px;background:#f0fdfa;border-radius:8px;font-size:11.5px;color:#0f766e;">
+    ⚠️ Phase 1 없이 Phase 2를 진행하면 AI가 읽는 데이터가 지저분해져 결과물 품질이 크게 떨어집니다.
+  </div>
+</div>
+
+<!-- Phase 1 → 2 연결 -->
+<div class="connector">
+  <div class="connector-line"></div>
+  <div class="connector-arrow">↓</div>
+  <div class="connector-label">데이터 준비 완료</div>
+  <div class="connector-arrow"></div>
+  <div class="connector-line"></div>
+</div>
+
+<!-- ── PHASE 2 ── -->
+<div class="phase">
+  <div class="phase-label">Phase 2 · 자동 수집 및 분석</div>
+  <div class="phase-title">API 연동 + Claude 구조화</div>
+
+  <!-- 데이터 소스 2개 -->
+  <div class="node-row cols-2">
+    <div class="node purple">
+      <div class="node-label">데이터 소스 A</div>
+      <div class="node-title">노션 API</div>
+      <div class="node-desc">DB·페이지·속성 자동 수집. 업무명·담당자·상태·기한 추출</div>
+    </div>
+    <div class="node purple">
+      <div class="node-label">데이터 소스 B</div>
+      <div class="node-title">슬랙 API</div>
+      <div class="node-desc">채널·메시지·반응 수집. 업무 요청 흐름 및 커뮤니케이션 패턴 추출</div>
+    </div>
+  </div>
+
+  <!-- 2개 → Claude -->
+  <div class="merge">
+    <div class="merge-lines"><span></span><span></span></div>
+    <div class="merge-point">↓</div>
+  </div>
+
+  <!-- Claude 분석 -->
+  <div class="node-row cols-1">
+    <div class="node amber featured">
+      <div class="node-label">AI 분석 엔진</div>
+      <div class="node-title">Claude — 프로세스 구조화 및 분류</div>
+      <div class="node-desc">수집된 데이터를 읽어 팀별 업무 흐름을 파악하고, 반복 패턴·병목 구간·담당자 연결 관계를 자동으로 구조화합니다.</div>
+    </div>
+  </div>
+
+  <!-- Claude → 2가지 출력 -->
+  <div class="merge">
+    <div class="merge-point">↓</div>
+    <div class="merge-lines"><span></span><span></span></div>
+  </div>
+
+  <div class="node-row cols-2">
+    <div class="node coral">
+      <div class="node-label">출력 A</div>
+      <div class="node-title">Mermaid.js 플로우차트 생성</div>
+      <div class="node-desc">팀별 업무 흐름을 플로우차트 코드로 자동 작성. 대시보드에 즉시 렌더링</div>
+    </div>
+    <div class="node coral">
+      <div class="node-label">출력 B</div>
+      <div class="node-title">구조화 데이터 (JSON)</div>
+      <div class="node-desc">팀별 프로세스 데이터 파일 생성. 필터·검색·통계 분석에 활용</div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 2 → 3 연결 -->
+<div class="connector">
+  <div class="connector-line"></div>
+  <div class="connector-arrow">↓</div>
+  <div class="connector-label">자동 렌더링</div>
+  <div class="connector-arrow"></div>
+  <div class="connector-line"></div>
+</div>
+
+<!-- ── PHASE 3 ── -->
+<div class="phase">
+  <div class="phase-label">Phase 3 · 시각화 및 공유</div>
+  <div class="phase-title">전사 대시보드 운영</div>
+
+  <!-- 대시보드 허브 -->
+  <div class="node-row cols-1">
+    <div class="node blue featured">
+      <div class="node-label">통합 허브</div>
+      <div class="node-title">전사 프로세스 대시보드</div>
+      <div class="node-desc">GitHub Pages 배포 + 노션 임베드. 누구나 링크 하나로 전사 업무 흐름을 확인할 수 있습니다.</div>
+    </div>
+  </div>
+
+  <!-- 1→3 분기 -->
+  <div class="split-wrap">
+    <div class="split-top"><span></span></div>
+    <div class="split-bar"></div>
+    <div class="split-bottom"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- 활용처 3개 -->
+  <div class="node-row cols-3">
+    <div class="node gray">
+      <div class="node-label">활용 A</div>
+      <div class="node-title">팀별 플로우차트</div>
+      <div class="node-desc">각 팀의 업무 흐름을 한눈에 시각화. 병목 구간 즉시 파악</div>
+    </div>
+    <div class="node gray">
+      <div class="node-label">활용 B</div>
+      <div class="node-title">전사 업무 지도</div>
+      <div class="node-desc">부서 간 연결 구조와 협업 흐름을 하나의 지도로 표현</div>
+    </div>
+    <div class="node gray">
+      <div class="node-label">활용 C</div>
+      <div class="node-title">온보딩 가이드</div>
+      <div class="node-desc">신규 입사자가 회사 전체 업무 흐름을 빠르게 파악할 수 있는 자료</div>
+    </div>
+  </div>
+
+  <!-- 자동 갱신 루프 -->
+  <div style="text-align:center;margin-top:8px;">
+    <span class="loop-badge">↻ 노션·슬랙 수정 시 자동 갱신</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#0d9488"></div>Phase 1 — 양식 정착</div>
+    <div class="leg"><div class="leg-dot" style="background:#7c3aed"></div>Phase 2 — API 수집</div>
+    <div class="leg"><div class="leg-dot" style="background:#b45309"></div>Phase 2 — AI 분석</div>
+    <div class="leg"><div class="leg-dot" style="background:#e04b2f"></div>Phase 2 — 출력</div>
+    <div class="leg"><div class="leg-dot" style="background:#0284c7"></div>Phase 3 — 대시보드</div>
+  </div>
+  <div class="footer-note">SR BIOTEK · AX Project · 2026</div>
+</div>
+
+</body>
+</html>
